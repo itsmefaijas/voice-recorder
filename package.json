@@ -1,0 +1,1 @@
+{ "name": "voice-recorder", "version": "1.0.0", "private": true, "description": "Browser voice recorder with waveform trim, normalise and WAV export", "scripts": { "test": "node --test" }, "author": "Faijas Thacharakkal", "license": "MIT" }

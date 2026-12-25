@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice Recorder — record, trim and save voice notes as WAV</title>
+<meta name="description" content="Record voice notes and voiceovers in your browser. See the waveform, cut silence from the start and end, even out the volume, and save as WAV. Nothing is uploaded.">
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<header class="top"><h1>Voice Recorder</h1><p>Record, trim and save clean voiceovers</p></header>
+<main>
+<section class="card">
+  <div class="row"><button class="recbtn" id="rec" type="button">Record</button><div><p class="big" id="timer">0:00.0</p><div id="meter" aria-hidden="true"><i></i></div></div></div>
+  <div class="row">
+    <label class="field"><span><input id="nr" type="checkbox" checked> Noise and echo reduction</span></label>
+    <label class="field">Or open an audio file<input id="file" type="file" accept="audio/*"></label>
+  </div>
+  <p class="note" id="msg"></p>
+</section>
+<section class="card" id="edit" hidden>
+  <h2>Trim</h2>
+  <canvas id="wave" width="1200" height="240" aria-label="Waveform"></canvas>
+  <div class="trim"><span>Start</span><input id="start" type="range" min="0" max="1000" value="0" aria-label="Trim start"><output id="startOut">0:00.0</output></div>
+  <div class="trim"><span>End</span><input id="end" type="range" min="0" max="1000" value="1000" aria-label="Trim end"><output id="endOut">0:00.0</output></div>
+  <div class="row">
+    <button id="auto" type="button">Cut silence at ends</button><button id="play" type="button">Play selection</button>
+    <label class="field"><span><input id="norm" type="checkbox" checked> Even out volume</span></label>
+    <label class="field"><span><input id="mono" type="checkbox" checked> Mono (smaller file)</span></label>
+  </div>
+  <div class="row"><button class="primary" id="wav" type="button">Download WAV</button><a class="button" id="orig" download>Download original</a><span class="note" id="info"></span></div>
+</section>
+</main>
+<footer class="note">Built by Faijas Thacharakkal · <a href="https://github.com/itsmefaijas/voice-recorder">Source on GitHub</a> · MIT</footer>
+<script src="wav.js"></script><script src="app.js"></script>
+</body></html>
