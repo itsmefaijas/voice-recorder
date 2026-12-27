@@ -16,11 +16,13 @@
 <header class="top"><h1>Voice Recorder</h1><p>Record, trim and save clean voiceovers</p></header>
 <main>
 <section class="card">
-  <div class="row"><button class="recbtn" id="rec" type="button">Record</button><div><p class="big" id="timer">0:00.0</p><div id="meter" aria-hidden="true"><i></i></div></div></div>
+  <div class="row"><button class="recbtn" id="rec" type="button">Record</button><button id="pauseRec" type="button" hidden>Pause</button><div><p class="big" id="timer">0:00.0</p><div id="meter" aria-hidden="true"><i></i></div></div></div>
   <div class="row">
     <label class="field"><span><input id="nr" type="checkbox" checked> Noise and echo reduction</span></label>
+    <label class="field">Countdown<select id="cd"><option value="0">None</option><option value="3">3 seconds</option></select></label>
     <label class="field">Or open an audio file<input id="file" type="file" accept="audio/*"></label>
   </div>
+  <div class="takes" id="takes"></div>
   <p class="note" id="msg"></p>
 </section>
 <section class="card" id="edit" hidden>
@@ -30,7 +32,10 @@
   <div class="trim"><span>End</span><input id="end" type="range" min="0" max="1000" value="1000" aria-label="Trim end"><output id="endOut">0:00.0</output></div>
   <div class="row">
     <button id="auto" type="button">Cut silence at ends</button><button id="play" type="button">Play selection</button>
-    <label class="field"><span><input id="norm" type="checkbox" checked> Even out volume</span></label>
+    <label class="field">Volume<select id="vol"><option value="peak">Make it as loud as safe</option><option value="voice" selected>Even voice level (−18 dB)</option><option value="loud">Loud voice for reels (−14 dB)</option><option value="none">Leave as recorded</option></select></label>
+    <label class="field"><span><input id="tight" type="checkbox"> Shorten long pauses</span></label>
+    <label class="field">Pauses longer than<select id="gap"><option value="0.6">0.6 s</option><option value="0.8" selected>0.8 s</option><option value="1.2">1.2 s</option></select></label>
+    <label class="field"><span><input id="hp" type="checkbox" checked> Remove low rumble (fan, AC, traffic)</span></label>
     <label class="field"><span><input id="mono" type="checkbox" checked> Mono (smaller file)</span></label>
   </div>
   <div class="row"><button class="primary" id="wav" type="button">Download WAV</button><a class="button" id="orig" download>Download original</a><span class="note" id="info"></span></div>

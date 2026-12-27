@@ -9,7 +9,11 @@ Record voice notes and voiceovers for reels, podcasts and WhatsApp in the browse
 - One-tap recording with live level meter and timer
 - Browser noise and echo reduction (can be turned off for music)
 - Waveform with start and end trim, plus one-click "cut silence at ends"
-- Volume normalisation, short fades to avoid clicks, mono or stereo
+- Shorten long pauses in the middle of a voiceover (gaps over 0.6, 0.8 or 1.2 s become 0.4 s) and see how many seconds it saved
+- Remove low rumble from fans, AC and traffic
+- Volume: even voice level (−18 dB), loud for reels (−14 dB), peak normalise, or leave as recorded; peaks are held back so it never distorts
+- Pause and resume while recording, optional 3-second countdown, and several takes to choose from
+- Short fades to avoid clicks, mono or stereo
 - Download as 16-bit WAV or keep the original recording
 - Open an existing audio file to trim it too
 

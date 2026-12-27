@@ -50,5 +50,37 @@
   /** short fades to avoid clicks at cut points */
   function fade(channels, rate, sec) { var n = Math.floor((sec || 0.01) * rate); return channels.map(function (c) { var o = c.slice(); for (var i = 0; i < n && i < o.length; i++) { var g = i / n; o[i] *= g; o[o.length - 1 - i] *= g; } return o; }); }
   function clock(sec) { sec = Math.max(0, sec); var m = Math.floor(sec / 60), s = sec - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1); }
-  return { mono: mono, encode: encode, decode: decode, peaks: peaks, slice: slice, peak: peak, normalize: normalize, soundBounds: soundBounds, fade: fade, clock: clock };
+
+  /** Shorten every quiet gap longer than maxGap seconds down to keepGap seconds (all channels together). */
+  function tightenPauses(channels, rate, threshold, maxGap, keepGap) {
+    var t = threshold || 0.02, s = mono(channels), win = Math.max(1, Math.round(rate * 0.01)), n = s.length, quiet = [];
+    for (var i = 0; i < n; i += win) { var m = 0; for (var k = i; k < Math.min(n, i + win); k++) { var x = Math.abs(s[k]); if (x > m) m = x; } quiet.push(m < t); }
+    var keep = [], runStart = -1, maxW = Math.round((maxGap || 0.8) / 0.01), keepW = Math.round((keepGap || 0.4) / 0.01), removed = 0;
+    for (var w = 0; w <= quiet.length; w++) {
+      if (w < quiet.length && quiet[w]) { if (runStart < 0) runStart = w; continue; }
+      if (runStart >= 0) { var len = w - runStart; if (len > maxW && runStart > 0 && w < quiet.length) { var half = Math.floor(keepW / 2); keep.push([runStart + half, w - (keepW - half)]); removed += len - keepW; } runStart = -1; }
+    }
+    if (!keep.length) return { channels: channels, removed: 0, gaps: 0 };
+    var out = channels.map(function (c) {
+      var parts = [], last = 0; keep.forEach(function (r) { parts.push(c.subarray(last, r[0] * win)); last = Math.min(c.length, r[1] * win); }); parts.push(c.subarray(last));
+      var total = parts.reduce(function (a, p) { return a + p.length; }, 0), o = new Float32Array(total), off = 0; parts.forEach(function (p) { o.set(p, off); off += p.length; }); return o;
+    });
+    return { channels: out, removed: removed * win / rate, gaps: keep.length };
+  }
+  /** Remove low rumble (fans, traffic, AC hum below the cutoff) with a simple one-pole high-pass filter. */
+  function highPass(channels, rate, cutoff) {
+    var rc = 1 / (2 * Math.PI * (cutoff || 80)), dt = 1 / rate, a = rc / (rc + dt);
+    return channels.map(function (c) { var o = new Float32Array(c.length), py = 0, px = 0; for (var i = 0; i < c.length; i++) { var y = a * (py + c[i] - px); o[i] = y; py = y; px = c[i]; } return o; });
+  }
+  /** Average loudness in dBFS (RMS). */
+  function rmsDb(channels) { var s = 0, n = 0; channels.forEach(function (c) { for (var i = 0; i < c.length; i++) { s += c[i] * c[i]; n++; } }); return n && s ? 10 * Math.log10(s / n) : -Infinity; }
+  /** Bring the average loudness to targetDb (e.g. -18 for voice) without letting peaks pass ceiling. */
+  function loudness(channels, targetDb, ceiling) {
+    var cur = rmsDb(channels); if (!isFinite(cur)) return { channels: channels, gainDb: 0, limited: false };
+    var g = Math.pow(10, (targetDb - cur) / 20), p = peak(channels) * g, cap = ceiling || 0.95, limited = false;
+    if (p > cap) { g *= cap / p; limited = true; }
+    return { channels: channels.map(function (c) { var o = new Float32Array(c.length); for (var i = 0; i < c.length; i++) o[i] = c[i] * g; return o; }), gainDb: Math.round(20 * Math.log10(g) * 10) / 10, limited: limited };
+  }
+
+  return { tightenPauses: tightenPauses, highPass: highPass, rmsDb: rmsDb, loudness: loudness, mono: mono, encode: encode, decode: decode, peaks: peaks, slice: slice, peak: peak, normalize: normalize, soundBounds: soundBounds, fade: fade, clock: clock };
 });

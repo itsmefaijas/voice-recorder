@@ -23,3 +23,25 @@ test('trim helpers', () => {
   assert.equal(W.clock(75.25), '1:15.3');
   assert.equal(W.soundBounds(new Float32Array(10), 10).end, 1);
 });
+
+test('tighten long pauses', () => {
+  const rate = 8000, s = new Float32Array(rate * 4); s.set(sine(rate, 0.5), 0); s.set(sine(rate, 0.5), rate * 3); // 1 s talk, 2 s silence, 1 s talk
+  const r = W.tightenPauses([s], rate, 0.02, 0.8, 0.4);
+  assert.equal(r.gaps, 1); assert.ok(Math.abs(r.removed - 1.6) < 0.03, String(r.removed));
+  assert.ok(Math.abs(r.channels[0].length / rate - 2.4) < 0.03);
+  const short = new Float32Array(rate * 2); short.set(sine(rate * 0.5, 0.5), 0); short.set(sine(rate * 0.5, 0.5), rate * 1.1);
+  assert.equal(W.tightenPauses([short], rate, 0.02, 0.8, 0.4).gaps, 0);
+  const lead = new Float32Array(rate * 3); lead.set(sine(rate, 0.5), rate * 2);
+  assert.equal(W.tightenPauses([lead], rate).gaps, 0, 'leading silence is left to the trim');
+});
+
+test('high-pass and loudness', () => {
+  const rate = 8000, dc = new Float32Array(rate).fill(0.5), hp = W.highPass([dc], rate, 80)[0];
+  assert.ok(Math.abs(hp[rate - 1]) < 0.01, 'steady offset removed');
+  const voice = sine(rate, 0.5), kept = W.highPass([voice], rate, 80)[0];
+  assert.ok(W.peak([kept.subarray(1000)]) > 0.45, '440 Hz passes');
+  const quiet = [sine(rate, 0.05)], r = W.loudness(quiet, -18);
+  assert.ok(Math.abs(W.rmsDb(r.channels) + 18) < 0.1 && !r.limited);
+  const lim = W.loudness([sine(rate, 0.05)], -3); assert.ok(lim.limited && W.peak(lim.channels) <= 0.9501);
+  assert.equal(W.rmsDb([new Float32Array(10)]), -Infinity);
+});
