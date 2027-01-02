@@ -31,4 +31,4 @@ The microphone needs `https` or `localhost`: run `npx serve .` and open the addr
 
 ## License
 
-MIT © Faijas Thacharakkal
+MIT © Faijas · AutoTechServe
